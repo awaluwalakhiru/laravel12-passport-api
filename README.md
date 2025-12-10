@@ -1,52 +1,394 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel 12 Passport RESTful API
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <strong>A secure, token-based RESTful API backend built with Laravel 12 and Laravel Passport.</strong>
 </p>
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 📋 Project Overview
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+This project is a **RESTful API backend** built with **Laravel 12** featuring:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **OAuth 2.0 Authentication** using [Laravel Passport](https://laravel.com/docs/passport)
+- **User Registration & Login** with secure token-based authentication
+- **RESTful Post Management** (CRUD operations) for authenticated users
+- **Repository Pattern** for clean data access
+- **Unit & Feature Testing** with PHPUnit and Passport test helpers
+- **Database Migrations** for schema management
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 🎯 Key Features
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Authentication Endpoints
+- `POST /api/register` - Register a new user
+- `POST /api/login` - Login and receive an OAuth 2.0 access token
+- `GET /api/user` - Retrieve authenticated user details (requires token)
+- `POST /api/logout` - Revoke the current access token
 
-## Laravel Sponsors
+### Post Management Endpoints (Protected)
+- `GET /api/posts` - List all posts for the authenticated user (paginated)
+- `POST /api/posts` - Create a new post
+- `GET /api/posts/{id}` - Retrieve a specific post
+- `PUT /api/posts/{id}` - Update a post
+- `DELETE /api/posts/{id}` - Delete a post
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+All post endpoints require Bearer token authentication via Passport.
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 🛠️ Technology Stack
 
-## Contributing
+| Component | Technology |
+|-----------|-----------|
+| Framework | **Laravel 12** |
+| PHP Version | **>= 8.3.0** |
+| Authentication | **Laravel Passport** (OAuth 2.0) |
+| Database | **SQLite** (development), configurable |
+| Testing | **PHPUnit**, **Laravel Testing Utilities** |
+| API Style | **RESTful** with JSON responses |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 📦 Installation & Setup
+
+### Prerequisites
+- PHP >= 8.3.0
+- Composer
+- SQLite or MySQL (configurable via `.env`)
+
+### Steps
+
+1. **Clone or download the project**
+   ```bash
+   cd laravel12-passport-api
+   ```
+
+2. **Install dependencies**
+   ```bash
+   composer install
+   ```
+
+3. **Create environment file**
+   ```bash
+   cp .env.example .env
+   ```
+
+4. **Generate app key**
+   ```bash
+   php artisan key:generate
+   ```
+
+5. **Run migrations**
+   ```bash
+   php artisan migrate
+   ```
+
+6. **Install Passport (if needed)**
+   ```bash
+   php artisan passport:install
+   ```
+   This creates OAuth clients and encryption keys for token generation.
+
+7. **Start the server**
+   ```bash
+   php artisan serve
+   ```
+   API will be available at `http://localhost:8000/api`
+
+---
+
+## 🔐 Authentication Flow
+
+### Register a User
+```bash
+POST /api/register
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
+
+**Response (201 Created):**
+```json
+{
+  "message": "User registered successfully"
+}
+```
+
+### Login & Get Token
+```bash
+POST /api/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
+
+**Response (200 OK):**
+```json
+{
+  "token": "eyJ0eXAiOiJKV1QiLCJhbGc..."
+}
+```
+
+### Use Token in Requests
+All protected endpoints require the token in the `Authorization` header:
+```bash
+GET /api/user
+Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGc...
+```
+
+---
+
+## 📝 Project Structure
+
+```
+laravel12-passport-api/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── API/AuthenticationController.php
+│   │   │   └── PostController.php
+│   │   ├── Requests/
+│   │   │   ├── RegisterRequest.php
+│   │   │   ├── LoginRequest.php
+│   │   │   ├── PostStoreRequest.php
+│   │   │   └── PostUpdateRequest.php
+│   │   └── Resources/
+│   │       └── PostResource.php
+│   ├── Models/
+│   │   ├── User.php
+│   │   └── Post.php
+│   ├── Repository/
+│   │   ├── AuthRepository.php
+│   │   └── PostRepository.php
+│   └── Interfaces/
+│       ├── AuthInterface.php
+│       └── PostInterface.php
+├── routes/
+│   └── api.php
+├── database/
+│   ├── migrations/
+│   ├── factories/
+│   │   ├── UserFactory.php
+│   │   └── PostFactory.php
+│   └── seeders/
+├── tests/
+│   ├── Feature/
+│   │   ├── AuthTest.php
+│   │   └── PostTest.php
+│   └── TestCase.php
+├── config/
+│   ├── app.php
+│   ├── auth.php
+│   ├── passport.php
+│   └── database.php
+└── phpunit.xml
+```
+
+### Key Components
+
+**Controllers:** Handle HTTP requests and delegate to repositories.
+
+**Repositories:** Implement business logic and data access via interfaces.
+
+**Models:** Define User/Post entities with relationships and factory definitions.
+
+**Requests:** Validate incoming data with form request classes.
+
+**Tests:** Feature and Unit tests with Passport authentication helpers.
+
+---
+
+## 🧪 Testing
+
+### Run All Tests
+```bash
+php artisan test --verbose
+```
+
+Or using PHPUnit directly:
+```bash
+vendor/bin/phpunit --verbose
+```
+
+### Test Coverage
+The test suite includes:
+- **Auth Tests** (`tests/Feature/AuthTest.php`)
+  - User registration validation
+  - Login with valid/invalid credentials
+  - User detail retrieval
+  - Token-based access control
+
+- **Post Tests** (`tests/Feature/PostTest.php`)
+  - CRUD operations for authenticated users
+  - Pagination on index endpoint
+  - Authorization checks (unauthenticated access blocked)
+
+### Configuration
+Tests use an **in-memory SQLite database** to avoid setup complexity. This is configured in `phpunit.xml`:
+```xml
+<env name="DB_CONNECTION" value="sqlite"/>
+<env name="DB_DATABASE" value=":memory:"/>
+```
+
+For detailed testing instructions, see [TESTING.md](TESTING.md).
+
+---
+
+## 🗄️ Database Schema
+
+### Users Table
+```sql
+CREATE TABLE users (
+  id BIGINT PRIMARY KEY,
+  name VARCHAR(255),
+  email VARCHAR(255) UNIQUE,
+  password VARCHAR(255),
+  created_at TIMESTAMP,
+  updated_at TIMESTAMP
+);
+```
+
+### Posts Table
+```sql
+CREATE TABLE posts (
+  id BIGINT PRIMARY KEY,
+  user_id BIGINT FOREIGN KEY,
+  title VARCHAR(255),
+  body TEXT,
+  created_at TIMESTAMP,
+  updated_at TIMESTAMP
+);
+```
+
+### OAuth Tables (Passport)
+- `oauth_clients` - OAuth 2.0 clients
+- `oauth_personal_access_clients` - Personal access client mapping
+- `oauth_access_tokens` - Active access tokens
+- `oauth_refresh_tokens` - Refresh tokens
+- `oauth_auth_codes` - Authorization codes
+- `oauth_device_codes` - Device flow codes
+
+---
+
+## 🔧 Configuration
+
+### Environment Variables
+Key `.env` settings:
+
+```env
+APP_NAME="Laravel12 Passport API"
+APP_ENV=local
+APP_DEBUG=true
+APP_KEY=base64:...
+
+DB_CONNECTION=sqlite
+DB_DATABASE=database/database.sqlite
+
+MAIL_MAILER=array
+QUEUE_CONNECTION=sync
+```
+
+### Passport Configuration
+- `config/passport.php` - Token expiration, provider defaults, etc.
+- `app/Providers/AppServiceProvider.php` - Register Passport routes and policies
+
+---
+
+## 📚 API Response Examples
+
+### Success Response (200 OK)
+```json
+{
+  "message": "Post created",
+  "post": {
+    "id": 1,
+    "title": "My First Post",
+    "body": "This is the content...",
+    "user_id": 1,
+    "created_at": "2025-12-10T10:00:00Z",
+    "updated_at": "2025-12-10T10:00:00Z"
+  }
+}
+```
+
+### Error Response (401 Unauthorized)
+```json
+{
+  "message": "Unauthenticated"
+}
+```
+
+### Validation Error Response (422 Unprocessable Entity)
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "email": ["The email field is required."],
+    "password": ["The password must be at least 6 characters."]
+  }
+}
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### Passport Client Not Found
+If you see: `Personal access client not found for 'users' user provider`
+
+**Solution:** Run migrations and install Passport:
+```bash
+php artisan migrate
+php artisan passport:install
+```
+
+### PHP Version Mismatch
+If using Laragon and tests fail with PHP 7.4:
+- Open Laragon → PHP menu → select PHP 8.3+
+- Restart Laragon
+- Re-run tests
+
+### CORS Issues (Frontend)
+If consuming this API from a frontend, enable CORS in `config/cors.php` or use middleware:
+```php
+'allowed_origins' => ['http://localhost:3000'],
+'allowed_methods' => ['*'],
+'allowed_headers' => ['*'],
+```
+
+---
+
+## 📖 Learning Resources
+
+- [Laravel 12 Documentation](https://laravel.com/docs/12.x)
+- [Laravel Passport Docs](https://laravel.com/docs/12.x/passport)
+- [OAuth 2.0 Specification](https://oauth.net/2/)
+- [RESTful API Best Practices](https://restfulapi.net/)
+
+---
+
+## 📄 License
+
+This project is open-source software licensed under the [MIT license](LICENSE).
+
+---
+
+## 💡 Contributing
+
+Contributions are welcome! Please fork the repository and submit a pull request with improvements, bug fixes, or additional features.
+
+---
+
+**Built with ❤️ using Laravel 12 & Passport**
 
 In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
